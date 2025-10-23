@@ -1,0 +1,29 @@
+#!/bin/sh
+
+set -e
+PREREQ=""
+prereqs()
+{
+    echo "${PREREQ}"
+}
+case "${1}" in
+    prereqs)
+        prereqs
+        exit 0
+        ;;
+esac
+
+. /usr/share/initramfs-tools/hook-functions
+
+copy_exec /sbin/wpa_supplicant
+copy_exec /sbin/ip
+
+# copy WiFi driver
+copy_modules_dir kernel/drivers/net/wireless/broadcom/brcm80211/brcmfmac
+# copy additional firmware files, ignoring error if they are already copied
+for f in /lib/firmware/brcm/brcmfmac*; do
+	copy_file firmware "$f" || true
+done
+
+copy_file config /etc/initramfs-tools/wpa_supplicant.conf /etc/wpa_supplicant.conf
+
